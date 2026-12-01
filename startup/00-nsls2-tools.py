@@ -206,6 +206,7 @@ peaks = bec.peaks  # just as alias for less typing
 RE.subscribe(bec)
 RE.subscribe(tw)
 
+nslsii.configure_bluesky_json_logging(RE=RE)
 
 from csx1.startup import *
 
