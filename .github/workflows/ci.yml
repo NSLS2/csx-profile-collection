@@ -29,3 +29,9 @@ jobs:
 
       - name: Run pytest
         run: pixi run tests
+
+      - name: Test profile
+        uses: NSLS2/profile-testing-local@ci_testing
+        with:
+          endstation: csx
+          queueserver: false
