@@ -199,7 +199,7 @@ nslsii.configure_base(
     redis_ssl=True,
     configure_logging=False,  # legacy logging turned off
 )
-nslsii.configure_bluesky_json_logging(ipython=ip,RE=RE)
+nslsii.configure_bluesky_json_logging(ipython=ip, RE=RE)
 nslsii.configure_olog(ip.user_ns)
 db = Broker(tiled_reading_client_raw) # for legacy support
 
