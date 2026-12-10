@@ -197,7 +197,9 @@ nslsii.configure_base(
     redis_url="xf23id1-csx-redis1.nsls2.bnl.gov",
     redis_port=6380,
     redis_ssl=True,
+    configure_logging=False,  # legacy logging turned off
 )
+nslsii.configure_bluesky_json_logging(ipython=ip, RE=RE)
 nslsii.configure_olog(ip.user_ns)
 db = Broker(tiled_reading_client_raw) # for legacy support
 
@@ -205,6 +207,7 @@ bec = BECwithTicks()
 peaks = bec.peaks  # just as alias for less typing
 RE.subscribe(bec)
 RE.subscribe(tw)
+
 
 
 from csx1.startup import *
