@@ -24,12 +24,38 @@ classifiers = [
   "Typing :: Typed",
 ]
 dynamic = ["version"]
+# Extras are inlined because pixi warns on extras of conda-provided packages
+# (https://github.com/prefix-dev/pixi/issues/4819)
 dependencies = [
   "bluesky",
-  "tiled[client]",
   "bluesky-tiled-plugins",
-  "ophyd-async[ca, pva, sim]",
   "nslsii",
+  "ophyd-async",
+  # ophyd-async[ca, pva, sim]
+  "aioca>=2.0a4",
+  "h5py",
+  "p4p>=4.2.0",
+  "tiled",
+  # tiled[client]
+  "awkward>=2.4.3",
+  "blosc2",
+  # dask[array, dataframe] constraints are folded into numpy/pandas/pyarrow
+  "dask",
+  "entrypoints",
+  "lz4",
+  "ndindex",
+  "numba>=0.59.0",
+  "numpy>=1.24",
+  "pandas>=2.0",
+  "pyarrow>=16.0",
+  "ragged",
+  "rich",
+  "sparse>=0.15.5",
+  "stamina",
+  "watchfiles",
+  "websockets",
+  "xarray",
+  "zstandard",
 ]
 
 [dependency-groups]
@@ -37,6 +63,7 @@ dev = [
   "import-linter",
   "mdformat",
   "mdformat-frontmatter",
+  "mdformat-ruff",
   "nbstripout",
   "pre-commit",
   "pre-commit-hooks",
@@ -175,3 +202,16 @@ extend-ignore-names = ["RE"]
 
 [tool.importlinter]
 root_package = "csx_tools"
+
+[[tool.importlinter.contracts]]
+name = "Layered architecture: utils -> devices -> plans -> profiles"
+type = "layers"
+# Higher layers may import from lower layers, but not vice versa.
+# profiles is optional since it is not an importable package (no __init__.py).
+layers = [
+  "(profiles)",
+  "plans",
+  "devices",
+  "utils",
+]
+containers = ["csx_tools"]
