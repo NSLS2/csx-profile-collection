@@ -1,8 +1,4 @@
-"""Sphinx configuration for csx-tools.
-
-The theme, MyST extensions, and Markdown conventions match N2SN Docs
-(https://github.com/NSLS2/n2sndocs) so pages can be moved there unchanged.
-"""
+"""Sphinx configuration for the CSX beamline guide and package reference."""
 
 from importlib.metadata import version as _version
 
@@ -15,7 +11,6 @@ version = ".".join(release.split(".")[:2])
 extensions = [
     "myst_parser",
     "autodoc2",
-    "sphinx.ext.intersphinx",
     "sphinx_copybutton",
     "sphinx_design",
     "sphinxcontrib.mermaid",
@@ -55,13 +50,16 @@ autodoc2_packages = [
 autodoc2_output_dir = "api"
 autodoc2_render_plugin = "myst"
 
-intersphinx_mapping = {
-    "python": ("https://docs.python.org/3", None),
-}
-
+repository_url = "https://github.com/NSLS2/csx-profile-collection"
 html_theme = "shibuya"
-html_title = "csx-tools"
+html_title = "CSX beamline guide"
 html_theme_options = {
     "accent_color": "blue",
-    "github_url": "https://github.com/NSLS2/csx-profile-collection",
+    "github_url": repository_url,
+    "show_ai_links": False,
 }
+html_context = {
+    "source_edit_template": repository_url + "/edit/main/docs/{}",
+}
+# API pages are generated; there is no corresponding Markdown file to edit on GitHub.
+html_sidebars = {"api/**": ["sidebars/localtoc.html"]}
