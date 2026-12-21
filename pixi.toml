@@ -164,6 +164,21 @@ tests = { cmd = "pytest --cov=src/csx_tools --cov-report=term", description = "R
 lint = { cmd = "pre-commit run --all-files", default-environment = "dev", description = "Run all pre-commit checks on every file" }
 update-template = { cmd = "copier update --trust .", default-environment = "dev", description = "Update the project from the latest copier template" }
 
+[feature.docs.dependencies]
+linkify-it-py = ">=2.2.0,<3"
+myst-parser = ">=5.2.0,<6"
+shibuya = ">=2026.7.12,<2027"
+sphinx = ">=9.1.1,<10"
+sphinx-autobuild = ">=2025.8.25,<2026"
+sphinx-autodoc2 = ">=0.5.0,<0.6"
+sphinx-copybutton = ">=0.5.2,<0.6"
+sphinx-design = ">=0.8.0,<0.9"
+sphinxcontrib-mermaid = ">=2.1.1,<3"
+
+[feature.docs.tasks]
+docs = { cmd = "sphinx-build -W --keep-going -b html docs docs/_build/html", default-environment = "docs", description = "Build the HTML documentation into docs/_build/html" }
+docs-live = { cmd = "sphinx-autobuild --watch src docs docs/_build/html", default-environment = "docs", description = "Serve the documentation with live reload" }
+
 [environments]
 # Base environments
 default = { solve-group = "default" }
@@ -178,3 +193,6 @@ test = { features = ["profile", "test"], no-default-feature = true, solve-group 
 py311 = { features = ["default", "terminal", "dev", "py311"], solve-group = "py311" }
 py312 = { features = ["default", "terminal", "dev", "py312"], solve-group = "py312" }
 py313 = { features = ["default", "terminal", "dev", "py313"], solve-group = "py313" }
+
+# Documentation environment
+docs = { features = ["default", "docs"], solve-group = "docs" }
