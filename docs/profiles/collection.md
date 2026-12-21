@@ -1,15 +1,10 @@
 # Collection profile
 
-{file}`src/csx_tools/profiles/collection.py` is the main data
-collection profile. It builds a RunEngine with proposal metadata, sends
-documents to Tiled, writes JSON logs, connects devices, and installs the
-callbacks, suspenders, and baseline readings used by every scan.
-
-Start it with:
-
-```bash
-BS_PROFILE=collection pixi run -e dev start
-```
+{file}`src/csx_tools/profiles/collection.py` is the **packaged** profile.
+It connects `storage_ring` and sets up the RunEngine and Tiled writer. It does
+not load the CSX diffractometer, detectors or plans from the
+[legacy session](../reference/beamline-session.md). To try it without beamline
+services, use the [simulated run tutorial](../tutorials/first-run.md).
 
 ```mermaid
 flowchart TD
@@ -22,16 +17,16 @@ flowchart TD
 
 ## Mock mode
 
-Passing `--mock` replaces every beamline service with a local stand-in, so
-the profile runs on a laptop or in CI:
+Passing `--mock` uses local stand-ins for the beamline services:
 
 | Service | Normal | Mock |
 | --- | --- | --- |
 | RunEngine metadata | Redis | In-memory dict with a fake proposal |
-| Tiled | `https://tiled.nsls2.bnl.gov` | Local `SimpleTiledServer` |
+| Tiled | Beamline `raw` catalog | Temporary local catalog (`simple()`) |
 | Devices | Connected over EPICS | Simulated by ophyd-async |
-| Data and backups | {file}`/nsls2/data/<tla>/` | {file}`/tmp` |
-| JSON logs | {file}`/var/log/bluesky` | {file}`/tmp/bluesky-logs` |
+| Detector file paths | Derived from cycle and proposal | Based under {file}`/tmp` |
+| Writer backups | Beamline's shared Tiled backup directory | {file}`/tmp/bluesky-docs` |
+| JSON logs | `BLUESKY_JSON_LOG_DIR` when writable (default {file}`/var/log/bluesky`); otherwise {file}`/tmp/bluesky-logs` | {file}`/tmp/bluesky-logs` |
 
 CI loads every profile in mock mode, so a profile that fails to load fails
 the build.
@@ -79,8 +74,8 @@ explicitly as they are, instead of resetting them to defaults.
 Reads the three-letter acronym (TLA) from `ENDSTATION_ACRONYM`, falling
 back to `BEAMLINE_ACRONYM`. The TLA selects the Tiled catalog, API key,
 data directories, and the `group` metadata. The profile stops if neither
-variable is set. On machines without them, such as a laptop or CI, set one
-in the `start` task's `env` table in {file}`pixi.toml`.
+variable is set, **even in mock mode**. Set one for the command as shown in
+the [tutorial](../tutorials/first-run.md); no manifest edit is needed.
 
 ### Command-line arguments
 
@@ -166,8 +161,9 @@ bluesky records for itself, ophyd, and ophyd-async.
 :end-before: "# Get the IPython shell"
 ```
 
-Static metadata for every run. Set `beamline_id` to the beamline's ID, for
-example `27-ID-1`.
+`facility` is `NSLS-II` and `group` is the upper-case acronym. CSX is
+**23-ID-1**, but this script currently leaves `beamline_id` empty; do not
+use that field to select CSX runs from this profile.
 
 ### IPython session
 
@@ -178,8 +174,7 @@ example `27-ID-1`.
 :end-before: "# Write log records"
 ```
 
-Only runs in an interactive terminal session, not when the profile is
-loaded by the queueserver. It:
+This block runs only in a terminal IPython shell. It:
 
 - Shows the active proposal ID in the prompt.
 - Enables bluesky magics such as `%mov` and `%wa`.
@@ -218,7 +213,8 @@ Normally there are two clients for the beamline's `raw` catalog:
 - `tiled_reading_client`, also available as `c`, is for browsing data at
   the prompt. It is only created in interactive sessions.
 
-In mock mode both are a local `SimpleTiledServer`.
+In mock mode `c` and the writer use the same temporary local catalog. For
+read-only lookup by run UID, see [Find a recorded run](../how-to/find-a-run.md).
 
 ### Tiled writer
 
@@ -254,9 +250,8 @@ files go under {file}`/tmp`.
 :end-before: "# Subscribe the best effort"
 ```
 
-Devices created inside `init_devices` are named after their variable and
-connected in parallel, and each prints its connection status. In mock mode
-they are simulated. Add the beamline's devices here.
+`init_devices` names the devices, connects them in parallel, and prints
+connection status. In mock mode it substitutes simulated signals.
 
 `storage_ring` provides the operating mode and beam current, and is used by
 the suspender and baseline below.
@@ -295,8 +290,9 @@ which helps when debugging plans.
 :end-before: "# Optionally configure baseline"
 ```
 
-Pauses the running plan when the beam current drops below 100 mA and
-resumes it once the beam is back.
+The packaged profile passes a 100 mA threshold to `BeamCurrentSuspender`,
+which uses ring current and operating mode to decide whether to suspend a
+plan. This is an acquisition safeguard, not a personnel safety interlock.
 
 ### Baseline readings
 

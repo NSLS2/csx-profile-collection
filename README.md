@@ -1,14 +1,17 @@
 # csx_tools [![CI](https://github.com/NSLS2/csx-profile-collection/actions/workflows/ci.yml/badge.svg)](https://github.com/NSLS2/csx-profile-collection/actions/workflows/ci.yml) [![Docs](https://github.com/NSLS2/csx-profile-collection/actions/workflows/docs.yml/badge.svg)](https://nsls2.github.io/csx-profile-collection/)
 
-Tools for CSX beamline at NSLS-II
+Software for the Coherent Soft X-ray Scattering beamline (23-ID-1) at NSLS-II.
 
-**Documentation:** <https://nsls2.github.io/csx-profile-collection/>
+**[CSX beamline guide](https://nsls2.github.io/csx-profile-collection/)** ·
+[Prepare for beam time](docs/how-to/prepare-for-beamtime.md) ·
+[Try a simulated run](docs/tutorials/first-run.md) ·
+[Contribute to the guide](docs/how-to/contribute.md)
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| `startup/` | IPython profile directory (`ipython --profile-dir=.`) |
+| `startup/` | Scripts and `csx1` modules loaded by the legacy IPython profile (`--profile-dir=.`) |
 | `src/csx_tools/devices/` | ophyd-async devices |
 | `src/csx_tools/plans/` | Bluesky plans |
 | `src/csx_tools/utils.py` | Shared helpers used by devices and plans |
@@ -28,41 +31,22 @@ cd csx-profile-collection
 pixi task list
 ```
 
-### Start the startup/ profile
-
-The repository root is an IPython profile directory: `startup/` runs in the `terminal`,
-`qs`, and `test` environments, which do not install the `csx_tools` package.
+### Try the packaged profile without beamline access
 
 ```bash
-pixi run start
+ENDSTATION_ACRONYM=CSX BS_PROFILE=collection pixi run -e dev start --mock
 ```
 
-### Start the collection profile
+This starts a local Tiled catalog and a simulated storage ring, not the legacy
+beamline session. [Follow a reading from collection to retrieval](docs/tutorials/first-run.md).
 
-Profiles in `src/csx_tools/profiles/` run in the `dev` environment; CI loads each one
-with `--mock`.
+### Beamline environments
 
-```bash
-BS_PROFILE=collection pixi run -e dev start
-```
-
-Add `--mock` to run with simulated devices and metadata (no beamline access needed):
-
-```bash
-BS_PROFILE=collection pixi run -e dev start --mock
-```
-
-The profile reads the beamline acronym from `ENDSTATION_ACRONYM` or
-`BEAMLINE_ACRONYM`; set one in the `start` task's `env` table in `pixi.toml`. See the
-[profile documentation](https://nsls2.github.io/csx-profile-collection/profiles/collection.html) for a walkthrough of
-what the profile does.
-
-### Queueserver
-
-```bash
-pixi run -e qs qs-backend   # RE Manager using the startup/ profile
-pixi run -e qs qs-server    # HTTP server on localhost:60610
-```
+For staff using a configured beamline environment: `pixi run start` loads the
+repository root as an IPython profile and executes `startup/`. The `qs-backend`
+and `qs-server` tasks in `qs` start the RE Manager for that profile and the
+HTTP frontend, respectively. These are **not** simulator launch commands.
+See [the CSX tools migration](docs/explanation/profiles-and-package.md).
 
 ## Development
 
@@ -77,14 +61,8 @@ pixi run -e qs qs-server    # HTTP server on localhost:60610
 
 ### Documentation
 
-Sources live in `docs/` (Markdown, with `docs/index.md` as the entry point) and follow
-the [N2SN Docs](https://github.com/NSLS2/n2sndocs) conventions. Each profile has a
-walkthrough page in `docs/profiles/`.
-
-The docs are built with Sphinx and published to GitHub Pages by the `Docs` workflow on
-every push to `main`; set the repository's Pages source to "GitHub Actions". Pull
-requests build the docs (warnings are errors) and upload the result as a
-`github-pages` artifact for inspection.
+Edit [the guide sources](docs/index.md), not the generated API or HTML. The
+[contribution guide](docs/how-to/contribute.md) covers preview, review and publication.
 
 ## License
 
