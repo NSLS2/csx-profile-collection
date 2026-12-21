@@ -174,7 +174,7 @@ RE.subscribe(bec)
 # since it is kind of noisy
 bec.disable_baseline()
 
-# Confiugre the default terminal progress bar manager
+# Configure the default terminal progress bar manager
 RE.waiting_hook = ProgressBarManager()  # type: ignore
 
 # Optionally enable ts_msg_hook for debugging
