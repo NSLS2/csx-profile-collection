@@ -68,7 +68,10 @@ for comparing scans, images and metadata while the collection session is busy.
 
 ### Documentation
 
-Edit [the guide sources](docs/index.md), not the generated API or HTML. The
+`docs/index.md` sets the header categories. Add each new Markdown page to its
+category’s toctree in `docs/tutorial.md`, `docs/how-to.md`, `docs/reference.md`,
+or `docs/explanation.md`. For Python API entries, edit NumPy-style docstrings
+under `src/csx_tools/`, not the generated files in `docs/api/`. The
 [contribution guide](docs/how-to/contribute.md) covers preview, review and publication.
 
 ## License

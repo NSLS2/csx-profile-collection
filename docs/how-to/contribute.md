@@ -5,7 +5,7 @@ local checkout. Both routes change the same [Markdown files](https://github.com/
 
 ## Edit one page on GitHub
 
-1. On the **page you want to change**, select **Edit this page** to open its
+1. On the **page you want to change**, select **Edit on GitHub** to open its
    Markdown source on GitHub. Sign in if prompted.
 1. Make the edit and select **Preview** to check the wording. *The preview may
    look slightly wrong, since the documentation builder uses a different
@@ -41,7 +41,8 @@ open the request against `NSLS2/csx-profile-collection:main`.
 
 Update an existing page if it fits. For a new page, choose its purpose:
 **tutorial** to practice, **how-to** to finish a task, **explanation** to understand
-why, or **reference** to look something up. Add it to that `toctree` in `docs/index.md`.
+why, or **reference** to look something up. Add it to that category's `toctree` in
+`docs/tutorial.md`, `docs/how-to.md`, `docs/explanation.md` or `docs/reference.md`.
 
 Packaged profiles go in `docs/profiles/<name>.md` with underscores replaced
 by hyphens; the profile index picks them up automatically. Use `literalinclude`

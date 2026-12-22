@@ -80,7 +80,7 @@ dev = [
 docs = [
   "linkify-it-py",
   "myst-parser",
-  "shibuya",
+  "pydata-sphinx-theme",
   "sphinx",
   "sphinx-autobuild",
   "sphinx-autodoc2",
@@ -125,13 +125,15 @@ exclude = [
   "startup",
   "tests/startup",
 ]
+# Sphinx extensions are built in the docs environment, not the dev environment.
+ignore = ["docs/_ext"]
 
 [tool.pytest.ini_options]
 # Run pytest with all our checkers, and don't spam us with massive tracebacks on error
 addopts = """
     --tb=native -vv --strict-markers --doctest-modules
     --doctest-glob="*.rst" --doctest-glob="*.md"
-    --ignore=docs/examples --ignore=docs/_scripts --ignore=docs/_build --ignore=docs/conf.py
+    --ignore=docs/examples --ignore=docs/_scripts --ignore=docs/_ext --ignore=docs/_build --ignore=docs/conf.py
     --ignore=src/csx_tools/profiles --ignore=tests/startup
     """
 # https://iscinumpy.gitlab.io/post/bound-version-constraints/#watch-for-warnings
