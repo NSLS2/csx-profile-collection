@@ -20,35 +20,11 @@ The software reference describes this repository, not the hardware configuration
 booked for your experiment.
 
 ```{toctree}
-:hidden:
-:caption: Tutorials
+:maxdepth: 2
+:titlesonly:
 
-tutorials/first-run
-```
-
-```{toctree}
-:hidden:
-:caption: How-to guides
-
-how-to/prepare-for-beamtime
-how-to/check-a-session
-how-to/find-a-run
-how-to/contribute
-```
-
-```{toctree}
-:hidden:
-:caption: Explanation
-
-explanation/what-csx-measures
-explanation/profiles-and-package
-```
-
-```{toctree}
-:hidden:
-:caption: Reference
-
-reference/beamline-session
-profiles/index
-api/index
+tutorial
+how-to
+reference
+explanation
 ```

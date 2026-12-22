@@ -1,6 +1,11 @@
 """Sphinx configuration for the CSX beamline guide and package reference."""
 
+import sys
 from importlib.metadata import version as _version
+from pathlib import Path
+
+# autodoc2 imports its docstring parser by module name.
+sys.path.insert(0, str(Path(__file__).resolve().parent / "_ext"))
 
 project = "csx-tools"
 copyright = "2021-2026, Brookhaven National Laboratory"
@@ -11,6 +16,7 @@ version = ".".join(release.split(".")[:2])
 extensions = [
     "myst_parser",
     "autodoc2",
+    "sphinx.ext.intersphinx",
     "sphinx_copybutton",
     "sphinx_design",
     "sphinxcontrib.mermaid",
@@ -39,8 +45,6 @@ suppress_warnings = [
 ]
 
 # API reference is generated into docs/api/ by static analysis of the source.
-# The profiles are not a package (no __init__.py); they are documented by hand
-# in docs/profiles/.
 autodoc2_packages = [
     {
         "path": "../src/csx_tools",
@@ -49,17 +53,36 @@ autodoc2_packages = [
 ]
 autodoc2_output_dir = "api"
 autodoc2_render_plugin = "myst"
+autodoc2_docstring_parser_regexes = [(r".*", "numpy_docstring")]
+autodoc2_hidden_objects = {"private", "dunder", "inherited"}
+python_maximum_signature_line_length = 88
 
-repository_url = "https://github.com/NSLS2/csx-profile-collection"
-html_theme = "shibuya"
+intersphinx_mapping = {
+    "python": ("https://docs.python.org/3", None),
+}
+
+html_theme = "pydata_sphinx_theme"
 html_title = "CSX beamline guide"
 html_theme_options = {
-    "accent_color": "blue",
-    "github_url": repository_url,
-    "show_ai_links": False,
+    "github_url": "https://github.com/NSLS2/csx-profile-collection",
+    "use_edit_page_button": True,
 }
+# Source location for the "Edit on GitHub" button
 html_context = {
-    "source_edit_template": repository_url + "/edit/main/docs/{}",
+    "github_user": "NSLS2",
+    "github_repo": "csx-profile-collection",
+    "github_version": "main",
+    "doc_path": "docs",
 }
-# API pages are generated; there is no corresponding Markdown file to edit on GitHub.
-html_sidebars = {"api/**": ["sidebars/localtoc.html"]}
+
+
+def _hide_edit_button_on_api_pages(app, pagename, templatename, context, doctree):
+    # API pages are generated; they have no Markdown source on GitHub to edit.
+    if pagename.startswith("api/"):
+        context["theme_use_edit_page_button"] = False
+
+
+def setup(app):
+    """Register project-specific Sphinx event handlers."""
+    # Run before the theme decides which secondary sidebar items to render
+    app.connect("html-page-context", _hide_edit_button_on_api_pages, priority=400)
