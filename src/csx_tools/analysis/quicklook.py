@@ -177,8 +177,9 @@ def show_images(
 ) -> Figure:
     """Show detector images of one or more runs side by side.
 
-    All run panels share one colour scale and zoom together. The image of a
-    run is the mean of its frames unless ``frame`` selects one point.
+    All panels zoom together and initially fit every image. The run panels
+    share one colour scale. The image of a run is the mean of its frames
+    unless ``frame`` selects one point.
 
     Parameters
     ----------
@@ -277,6 +278,12 @@ def show_images(
         artist = ax.imshow(difference, cmap="RdBu_r", vmin=-limit, vmax=limit)
         ax.set_title(f"{_short(first.run)} - {_short(second.run)}", fontsize="small")
         fig.colorbar(artist, ax=ax, shrink=0.8)
+        images.append(difference)
+    if n_axes > 1:
+        # Each imshow resets the shared view. Fit the widest and tallest pixel
+        # grids independently; set_ybound preserves the image origin.
+        axes[0].set_xbound(-0.5, max(image.shape[1] for image in images) - 0.5)
+        axes[0].set_ybound(-0.5, max(image.shape[0] for image in images) - 0.5)
     for ax in axes[n_axes:]:
         ax.set_visible(False)
     return fig
@@ -513,7 +520,8 @@ def _shared_norm(images: list[np.ndarray], log: bool) -> Normalize:
         samples.append(sample[keep])
     pixels = np.concatenate(samples)
     if pixels.size == 0:
-        return LogNorm() if log else Normalize()
+        # The log colorbar still needs a positive range when every pixel is masked.
+        return LogNorm(vmin=1, vmax=10) if log else Normalize()
     low, high = np.percentile(pixels, _CLIM_PERCENTILES)
     return (LogNorm if log else Normalize)(float(low), float(high))
 

@@ -298,6 +298,21 @@ def test_show_images_average_frames_subtract_background_and_diff(catalog):
     assert (roi.get_width(), roi.get_height()) == (2, 1)
 
 
+@pytest.mark.parametrize("runs", [(103,), (103, 100)], ids=["all-blank", "mixed"])
+def test_show_images_log_masks_nonpositive_pixels(catalog, runs):
+    fig = show_images(catalog, *runs, subtract=103, log=True)
+    fig.canvas.draw()
+
+    panels = [ax for ax in fig.axes if ax.images]
+    assert len(panels) == len(runs)
+    for panel in panels:
+        image = panel.images[0]
+        low, high = image.get_clim()
+        assert 0 < low < high
+        data = pixels(panel)
+        np.testing.assert_array_equal(np.ma.getmaskarray(image.norm(data)), data <= 0)
+
+
 def test_show_images_frame_selects_one_point(catalog):
     fig = show_images(catalog, 101, frame=-1, rois=False)
 
@@ -306,10 +321,16 @@ def test_show_images_frame_selects_one_point(catalog):
     assert not panel.patches
 
 
-def test_show_images_orients_runs_by_their_record_else_as_stored(catalog):
-    fig = show_images(catalog, 99, 100, diff=True)
+@pytest.mark.parametrize(
+    "runs", [(99, 100), (100, 99)], ids=["rotated-first", "rotated-last"]
+)
+def test_show_images_orients_runs_by_their_record_else_as_stored(catalog, runs):
+    fig = show_images(catalog, *runs, diff=True)
+    fig.canvas.draw()
 
     recorded, unrecorded, difference = (ax for ax in fig.axes if ax.images)
+    if runs[0] == 100:
+        recorded, unrecorded = unrecorded, recorded
     # Rot90 is clockwise: the saved left column becomes the top row.
     assert pixels(recorded)[0].tolist() == [15, 10, 5, 0]
     assert "Rot90" in recorded.get_title()
@@ -318,6 +339,12 @@ def test_show_images_orients_runs_by_their_record_else_as_stored(catalog):
     assert "Rot" not in unrecorded.get_title()
     # Both runs saved the same frame, however the IOC oriented it.
     np.testing.assert_array_equal(pixels(difference), 0)
+
+    xlim = tuple(unrecorded.images[0].get_extent()[:2])
+    ylim = tuple(recorded.images[0].get_extent()[2:])
+    for ax in (recorded, unrecorded, difference):
+        assert ax.get_xlim() == xlim
+        assert ax.get_ylim() == ylim
 
 
 def test_show_images_transform_applies_to_every_run(catalog):
