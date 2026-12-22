@@ -1,48 +1,75 @@
-# csx_tools
+# csx_tools [![CI](https://github.com/NSLS2/csx-profile-collection/actions/workflows/ci.yml/badge.svg)](https://github.com/NSLS2/csx-profile-collection/actions/workflows/ci.yml) [![Docs](https://github.com/NSLS2/csx-profile-collection/actions/workflows/docs.yml/badge.svg)](https://nsls2.github.io/csx-profile-collection/)
 
-Tools for CSX beamline at NSLS-II
+Software for the Coherent Soft X-ray Scattering beamline (23-ID-1) at NSLS-II.
+
+**[CSX beamline guide](https://nsls2.github.io/csx-profile-collection/)** ·
+[Prepare for beam time](docs/how-to/prepare-for-beamtime.md) ·
+[Try a simulated run](docs/tutorials/first-run.md) ·
+[Contribute to the guide](docs/how-to/contribute.md)
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `startup/` | Scripts and `csx1` modules loaded by the legacy IPython profile (`--profile-dir=.`) |
+| `src/csx_tools/devices/` | ophyd-async devices |
+| `src/csx_tools/plans/` | Bluesky plans |
+| `src/csx_tools/utils.py` | Shared helpers used by devices and plans |
+| `src/csx_tools/profiles/` | Bluesky profiles (e.g. `collection.py`) |
+| `tests/` | Unit tests |
+| `tests/startup/` | Tests of the `startup/` profile |
+| `docs/` | Sphinx documentation sources (Markdown) |
+
+## Getting started
+
+The environment is managed with [pixi](https://pixi.sh). Install it, clone the
+repository and list the available tasks:
+
+```bash
+git clone https://github.com/NSLS2/csx-profile-collection.git
+cd csx-profile-collection
+pixi task list
+```
+
+### Try the packaged profile without beamline access
+
+```bash
+ENDSTATION_ACRONYM=CSX BS_PROFILE=collection pixi run -e dev start --mock
+```
+
+This starts a local Tiled catalog and a simulated storage ring, not the legacy
+beamline session. [Follow a reading from collection to retrieval](docs/tutorials/first-run.md).
+
+### Beamline environments
+
+For staff using a configured beamline environment: `pixi run start` loads the
+repository root as an IPython profile and executes `startup/`. The `qs-backend`
+and `qs-server` tasks in `qs` start the RE Manager for that profile and the
+HTTP frontend, respectively. These are **not** simulator launch commands.
+See [the CSX tools migration](docs/explanation/profiles-and-package.md).
 
 ## Quick look at recent runs
 
-`csx_tools.quicklook` compares runs saved in Tiled: what was measured recently,
-scans overlaid, detector images side by side, and what changed between two runs.
-Each function takes the Tiled catalog as its first argument; the CSX IPython
-session binds it to `c` with `functools.partial`.
+`BS_PROFILE=analysis pixi run -e dev start` opens a read-only Tiled session
+without a RunEngine or devices. See the [analysis profile guide](docs/profiles/analysis.md)
+for comparing scans, images and metadata while the collection session is busy.
 
-```python
-recent_runs()                               # newest runs, oldest first
-plot_scans(-1, 41233)                       # overlay the hinted fields of two runs
-plot_scans(-1, -2, y="sclr_ch4", norm="sclr_ch3")
-show_images(-1, 41233, diff=True)           # images on one colour scale, plus A - B
-show_images(-1, subtract=41200, log=True)   # subtract a dark run, log colour scale
-what_changed(41233)                         # metadata, settings and baseline that differ
-```
+## Development
 
-Runs are referenced as in the catalog: `-1` is the newest run, `-2` the one
-before, positive integers are scan IDs, and strings are (partial) UIDs. A run's
-data reach Tiled when it finishes, so an unfinished run cannot be compared yet.
-Each kind of plot reuses one window, "Quick look: scans" or "Quick look: images".
+| Task | Description |
+| --- | --- |
+| `pixi run tests` | Run the `startup/` profile tests (`test` environment) |
+| `pixi run -e dev tests` | Run the `csx_tools` unit tests with coverage |
+| `pixi run lint` | Run all pre-commit checks |
+| `pixi run docs` | Build the HTML docs into `docs/_build/html` |
+| `pixi run docs-live` | Serve the docs with live reload |
+| `pixi run update-template` | Update from the copier template |
 
-The IOC's `Trans1`/`Trans2` plugins transform AXIS frames on the way to the ROIs
-and the CSS display, but the HDF5 files store them untransformed. Each AXIS run
-records both transform types in its configuration
-(`<detector>_trans1_transform_type`, `<detector>_trans2_transform_type`), and
-`show_images` orients the run by its `Trans1` type, as its ROIs see it. Runs
-without a recorded type, such as AXIS runs saved before it was recorded, are
-shown as stored. `transform=` shows every run with one type:
+### Documentation
 
-```python
-show_images(-1, 41233, transform="Rot90Mirror")  # AXIS autosave setting
-show_images(-1, 41233, transform="None")  # every run as stored
-```
+Edit [the guide sources](docs/index.md), not the generated API or HTML. The
+[contribution guide](docs/how-to/contribute.md) covers preview, review and publication.
 
-The RunEngine session is busy while a plan runs. To look at data meanwhile, start
-the analysis profile in a second terminal:
+## License
 
-```sh
-BS_PROFILE=analysis pixi run -e terminal start
-```
-
-It logs in to Tiled (prompting only when no saved login exists), binds the
-functions above to the catalog `c`, and imports `np`, `pd` and `plt`. It creates
-no RunEngine or devices.
+BSD-3-Clause, see [LICENSE](LICENSE).

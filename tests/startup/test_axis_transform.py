@@ -7,7 +7,7 @@ from unittest.mock import patch
 import pytest
 from ophyd.sim import make_fake_device
 
-STARTUP_DIR = Path(__file__).parents[1] / "startup"
+STARTUP_DIR = Path(__file__).parents[2] / "startup"
 
 
 @pytest.fixture

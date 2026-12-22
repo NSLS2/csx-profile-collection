@@ -3,6 +3,7 @@
 import argparse
 import os
 from datetime import datetime
+from pathlib import PurePosixPath
 
 import numpy as np
 from bluesky import plan_stubs as bps
@@ -17,7 +18,9 @@ from bluesky_tiled_plugins import TiledWriter
 from IPython.core.getipython import get_ipython
 from IPython.terminal.interactiveshell import TerminalInteractiveShell
 from nslsii import configure_bluesky_json_logging
+from nslsii.ophyd_async.devices import NSLS2StorageRing
 from nslsii.ophyd_async.providers import NSLS2PathProvider
+from nslsii.suspenders import BeamCurrentSuspender
 from nslsii.utils import (
     ProposalIDPrompt,
     open_redis_client,
@@ -32,13 +35,18 @@ import csx_tools
 
 # Have ophyd-async keep detector state constant when not explicitly overridden
 os.environ["OPHYD_ASYNC_PRESERVE_DETECTOR_STATE"] = "YES"
-TLA = (
-    os.environ.get("ENDSTATION_ACRONYM")
-    or os.environ.get("BEAMLINE_ACRONYM")
-    or "Unknown"
-)
 
-# Mechanism for passing arguments to profile.
+# Attempt to extract beamline acronym from environment variables.
+TLA = os.environ.get("ENDSTATION_ACRONYM") or os.environ.get("BEAMLINE_ACRONYM")
+if not TLA:
+    raise RuntimeError(
+        "TLA could not be determined from ENDSTATION_ACRONYM or",
+        " BEAMLINE_ACRONYM environment variables.",
+    )
+else:
+    TLA = TLA.upper()
+
+# Mechanism for passing arguments to the profile.
 _parser = argparse.ArgumentParser("Collection profile for csx-tools.")
 _parser.add_argument(
     "--mock",
@@ -86,22 +94,22 @@ RE.md["versions"]["csx_tools"] = csx_tools.__version__
 # Beamline and facility metadata
 RE.md["facility"] = "NSLS-II"
 RE.md["beamline_id"] = ""  # Set the beamline ID (i.e. 27-ID-1)
-
-# Attempt to extract TLA from environment variables.
-RE.md["group"] = TLA.upper()
+RE.md["group"] = TLA
 
 # Get the IPython shell and set up the custom prompt to show the current proposal ID.
 ipython = get_ipython()
 if ipython is not None and isinstance(ipython, TerminalInteractiveShell):
     ipython.prompts = ProposalIDPrompt(RE, ipython)
 
+    # Enable bluesky magics
     BlueskyMagics.RE = RE
     ipython.register_magics(BlueskyMagics)
     autoawait_in_bluesky_event_loop()
 
+    # Enable interactive mode for matplotlib
     import matplotlib.pyplot as plt
 
-    plt.ion()  # Enable interactive mode for matplotlib
+    plt.ion()
 
     # Make tracebacks minimal by default to reduce clutter.
     # Use %tb verbose to view full traceback.
@@ -110,8 +118,10 @@ if ipython is not None and isinstance(ipython, TerminalInteractiveShell):
 # Write log records of bluesky, ophyd, ophyd-async, nslsii, this package, and IPython,
 # plus a summary of every document RE emits, as JSON lines for log collectors such as
 # Grafana Alloy/Loki. Files go to $BLUESKY_JSON_LOG_DIR (default /var/log/bluesky).
-if MOCK:
-    os.environ.setdefault("BLUESKY_JSON_LOG_DIR", "/tmp/bluesky-logs")
+if MOCK or not os.access(
+    os.environ.get("BLUESKY_JSON_LOG_DIR", "/var/log/bluesky"), os.W_OK
+):
+    os.environ["BLUESKY_JSON_LOG_DIR"] = "/tmp/bluesky-logs"
     os.makedirs(os.environ["BLUESKY_JSON_LOG_DIR"], exist_ok=True)
 configure_bluesky_json_logging(
     ipython=ipython,
@@ -128,6 +138,10 @@ if not MOCK:
         "https://tiled.nsls2.bnl.gov",
         api_key=os.environ.get(f"TILED_BLUESKY_WRITING_API_KEY_{TLA}", ""),
     )[daq_tiled_catalog]
+
+    # Use acquisition qos to prioritize this client's requests for data acquisition
+    tiled_writing_client.context.http_client.headers["tiled-qos"] = "acquisition"
+
     if ipython is not None and isinstance(ipython, TerminalInteractiveShell):
         tiled_reading_client = c = from_uri("https://tiled.nsls2.bnl.gov")[
             daq_tiled_catalog
@@ -141,11 +155,16 @@ tiled_writer = TiledWriter(tiled_writing_client, backup_directory=TILED_BACKUP_R
 RE.subscribe(BufferingWrapper(tiled_writer))
 
 # Set up our default path provider
-path_provider = NSLS2PathProvider(RE.md)
+path_provider = NSLS2PathProvider(
+    RE.md, base_data_dir=None if not MOCK else PurePosixPath("/tmp")
+)
+
+print("\nInitializing devices...\n")
 
 # Initialize all async devices within this context manager
 with init_devices(mock=MOCK, timeout=2.0, on_connect_hook=print_connection_status):
-    pass
+    # Storage ring device that provides ops mode and beam current information
+    storage_ring = NSLS2StorageRing()
 
 # Subscribe the best effort callback
 bec = BestEffortCallback()
@@ -155,13 +174,20 @@ RE.subscribe(bec)
 # since it is kind of noisy
 bec.disable_baseline()
 
-# Confiugre the default terminal progress bar manager
+# Configure the default terminal progress bar manager
 RE.waiting_hook = ProgressBarManager()  # type: ignore
 
 # Optionally enable ts_msg_hook for debugging
 # RE.msg_hook = ts_msg_hook
 
+# Add a suspender that will pause the RunEngine if the beam current drops below 100 mA
+RE.install_suspender(BeamCurrentSuspender(storage_ring, 100.0))
+
 # Optionally configure baseline supplemental data to include in the metadata
 # of every run. Add baseline=[<device1>, <device2>, ...] to SupplementalData as needed.
-sd = bpp.SupplementalData()
+sd = bpp.SupplementalData(
+    baseline=[
+        storage_ring,
+    ],
+)
 RE.preprocessors.append(sd)
