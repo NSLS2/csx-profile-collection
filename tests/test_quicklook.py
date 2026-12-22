@@ -13,7 +13,12 @@ from tiled.client import from_uri
 from tiled.server import SimpleTiledServer
 from tiled.structures.core import Spec
 
-from csx_tools.quicklook import plot_scans, recent_runs, show_images, what_changed
+from csx_tools.analysis.quicklook import (
+    plot_scans,
+    recent_runs,
+    show_images,
+    what_changed,
+)
 
 matplotlib.use("Agg")
 

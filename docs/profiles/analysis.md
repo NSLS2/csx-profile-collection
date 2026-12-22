@@ -1,9 +1,7 @@
 # Analysis profile
 
 {file}`src/csx_tools/profiles/analysis.py` is a **read-only** profile for
-looking at runs saved in Tiled. It binds the quick-look helpers in
-`csx_tools.quicklook` to the CSX catalog `c` and imports `np`, `pd` and `plt`.
-It creates no RunEngine or devices.
+looking at runs saved in Tiled. It creates no RunEngine or devices.
 
 ## Start the profile
 
@@ -15,8 +13,7 @@ BS_PROFILE=analysis pixi run -e dev start
 ```
 
 It logs in to Tiled (prompting only when no saved login exists) and opens the
-`csx/migration` catalog populated by the legacy CSX session. The packaged
-[collection profile](collection.md) writes to a different catalog, `<acronym>/raw`.
+`csx/migration` catalog populated by the legacy CSX session.
 
 To start without a beamline connection or login, add `--mock`:
 
@@ -24,13 +21,15 @@ To start without a beamline connection or login, add `--mock`:
 BS_PROFILE=analysis pixi run -e dev start --mock
 ```
 
-The mock catalog starts empty and contains no beamline runs. Neither mode
-requires a beamline acronym.
+The mock catalog starts empty and contains no beamline runs.
 
 ## Quick look at recent runs
 
-`csx_tools.quicklook` compares runs saved in Tiled: what was measured recently,
-scans overlaid, detector images side by side, and what changed between two runs.
+Use {py:func}`~csx_tools.analysis.quicklook.recent_runs` to list recent runs,
+{py:func}`~csx_tools.analysis.quicklook.plot_scans` to overlay scans,
+{py:func}`~csx_tools.analysis.quicklook.show_images` to compare detector images,
+and {py:func}`~csx_tools.analysis.quicklook.what_changed` to compare metadata,
+settings and baseline readings.
 Each function takes the Tiled catalog as its first argument; the profile binds
 it to `c` with `functools.partial`, so at the prompt you call them without it:
 

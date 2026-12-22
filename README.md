@@ -12,6 +12,7 @@ Software for the Coherent Soft X-ray Scattering beamline (23-ID-1) at NSLS-II.
 | Path | Contents |
 | --- | --- |
 | `startup/` | Scripts and `csx1` modules loaded by the legacy IPython profile (`--profile-dir=.`) |
+| `src/csx_tools/analysis/` | Quick-look comparisons of runs stored in Tiled |
 | `src/csx_tools/devices/` | ophyd-async devices |
 | `src/csx_tools/plans/` | Bluesky plans |
 | `src/csx_tools/utils.py` | Shared helpers used by devices and plans |

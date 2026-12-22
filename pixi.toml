@@ -35,8 +35,8 @@ tiled-client = ">=0.2.22,<0.3"
 [pypi-dependencies]
 csx-tools = { path = ".", editable = true }
 
-# The startup/ profile runs in terminal, qs and test. It uses csx_tools.quicklook
-# but resolves its own legacy pins instead of inheriting the default feature.
+# The startup/ environments (terminal, qs and test) use csx_tools.analysis.quicklook
+# but resolve their own pins instead of inheriting the default feature.
 [feature.profile.dependencies]
 bluesky-base = "==1.15.0"
 bluesky-queueserver = "*"

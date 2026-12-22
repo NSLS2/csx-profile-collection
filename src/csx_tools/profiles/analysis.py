@@ -15,7 +15,7 @@ from IPython.core.getipython import get_ipython
 from IPython.terminal.interactiveshell import TerminalInteractiveShell
 from tiled.client import from_uri, simple
 
-from csx_tools import quicklook
+from csx_tools.analysis import quicklook
 
 _parser = argparse.ArgumentParser("Analysis profile for csx-tools.")
 _parser.add_argument(

@@ -13,7 +13,7 @@ from bluesky.utils import PersistentDict
 from bluesky_tiled_plugins import BufferingWrapper, TiledInserter, TiledWriter
 from pathlib import Path
 from csx1.analysis.callbacks import BECwithTicks
-from csx_tools import quicklook
+from csx_tools.analysis import quicklook
 from functools import partial
 from tiled.client import from_profile
 from databroker import Broker

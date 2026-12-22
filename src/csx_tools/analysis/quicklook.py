@@ -1,33 +1,4 @@
-"""Quick-look comparison of recent Bluesky runs stored in Tiled.
-
-These functions answer the questions asked most during beam time: what was
-measured recently (`recent_runs`), how scans compare (`plot_scans`), how
-detector images compare (`show_images`), and what changed between two runs
-(`what_changed`). They only read from Tiled, so they also work in a second
-IPython session while the RunEngine session is busy.
-
-Each function takes the catalog of Bluesky runs to read as its first argument,
-e.g. the ``c`` client of the CSX IPython session. Bind it with
-`functools.partial` for interactive use::
-
-    from functools import partial
-    from csx_tools import quicklook
-
-    plot_scans = partial(quicklook.plot_scans, c)
-    plot_scans(-1, 41233, norm="sclr_ch3")
-
-Runs are referenced as in the catalog: negative integers count back from the
-newest run (``-1`` is the latest), positive integers are scan IDs, and strings
-are (partial) UIDs. Run clients may be passed directly.
-
-A run's data may reach Tiled only when the run finishes. Reading data the
-server does not have yet raises `KeyError` naming the run as unfinished.
-
-Figures are drawn with pyplot into the reused windows "Quick look: scans" and
-"Quick look: images", so repeated calls update one window per kind instead of
-opening new ones. They appear immediately when IPython runs with an
-interactive backend, e.g. after ``%matplotlib qt``.
-"""
+"""Quick-look comparison of recent Bluesky runs stored in Tiled."""
 
 import math
 import re
