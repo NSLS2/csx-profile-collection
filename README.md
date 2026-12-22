@@ -12,6 +12,7 @@ Software for the Coherent Soft X-ray Scattering beamline (23-ID-1) at NSLS-II.
 | Path | Contents |
 | --- | --- |
 | `startup/` | Scripts and `csx1` modules loaded by the legacy IPython profile (`--profile-dir=.`) |
+| `src/csx_tools/analysis/` | Quick-look comparisons of runs stored in Tiled |
 | `src/csx_tools/devices/` | ophyd-async devices |
 | `src/csx_tools/plans/` | Bluesky plans |
 | `src/csx_tools/utils.py` | Shared helpers used by devices and plans |
@@ -47,6 +48,12 @@ repository root as an IPython profile and executes `startup/`. The `qs-backend`
 and `qs-server` tasks in `qs` start the RE Manager for that profile and the
 HTTP frontend, respectively. These are **not** simulator launch commands.
 See [the CSX tools migration](docs/explanation/profiles-and-package.md).
+
+## Quick look at recent runs
+
+`BS_PROFILE=analysis pixi run -e dev start` opens a read-only Tiled session
+without a RunEngine or devices. See the [analysis profile guide](docs/profiles/analysis.md)
+for comparing scans, images and metadata while the collection session is busy.
 
 ## Development
 
